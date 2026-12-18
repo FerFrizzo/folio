@@ -20,6 +20,7 @@ import {
 } from "@/src/lib/invoice-balance";
 import { generateInvoicePdf, shareInvoicePdf } from "@/src/lib/pdf/generate";
 import { deriveDisplayStatus } from "@/src/lib/invoice-status";
+import { duplicateDraftInput } from "@/src/lib/invoice-duplicate";
 import {
   useArchiveInvoice,
   useCheckNumberExists,
@@ -142,15 +143,9 @@ export function InvoiceDetail({ invoice }: Props) {
 
   async function duplicate() {
     try {
-      const created = await createDraft.mutateAsync({
-        clientId: invoice.clientId,
-        clientSnapshot: invoice.clientSnapshot,
-        currency: invoice.currency,
-        issueDate: invoice.issueDate,
-        lineItems: invoice.lineItems,
-        notes: invoice.notes,
-        paymentInstructionsSnapshot: invoice.paymentInstructionsSnapshot,
-      });
+      const created = await createDraft.mutateAsync(
+        duplicateDraftInput(invoice, format(new Date(), "yyyy-MM-dd")),
+      );
       router.replace(`/invoices/${created.id}`);
       toast.show({ message: "Duplicated as draft.", variant: "success" });
     } catch (err) {
