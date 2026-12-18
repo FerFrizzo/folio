@@ -170,7 +170,7 @@ export function InvoiceEditor({ initial }: Props) {
   const [clientSnapshot, setClientSnapshot] = useState<ClientSnapshot>(
     initial?.clientSnapshot ?? { name: "" },
   );
-  const [issueDate] = useState<string>(initial?.issueDate ?? todayIso());
+  const [issueDate, setIssueDate] = useState<string>(initial?.issueDate ?? todayIso());
   const [dueDate, setDueDate] = useState<string>(initial?.dueDate ?? "");
   const [items, setItems] = useState<LineItemInput[]>(
     initial ? lineInputsFrom(initial) : [
@@ -559,19 +559,27 @@ export function InvoiceEditor({ initial }: Props) {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 96 }}
         >
+        <View>
+          <Select
+            label="Currency"
+            value={currency}
+            onChange={(v) => setCurrency(v)}
+            options={CURRENCY_OPTIONS}
+          />
+          {currencyLocked ? (
+            <Text className="mt-1 text-caption text-muted">
+              Clear all lines to change currency.
+            </Text>
+          ) : null}
+        </View>
         <View className="flex-row gap-3">
           <View className="flex-1">
-            <Select
-              label="Currency"
-              value={currency}
-              onChange={(v) => setCurrency(v)}
-              options={CURRENCY_OPTIONS}
+            <DateInput
+              label="Issue date"
+              required
+              value={issueDate}
+              onChange={setIssueDate}
             />
-            {currencyLocked ? (
-              <Text className="mt-1 text-caption text-muted">
-                Clear all lines to change currency.
-              </Text>
-            ) : null}
           </View>
           <View className="flex-1">
             <DateInput
